@@ -1,0 +1,162 @@
+[
+  {
+    "id": "REAL-VIS-01",
+    "num": 1,
+    "difficulty": "Easy",
+    "image": "./visual_cards/abs_01.png",
+    "answer": "D",
+    "rationale": "In the abstract reasoning sequence displayed above, two distinct patterns can be observed: Placing a square or rhomb alternating within or outside the circle. Each additional figure changes the location of the square / rhomb by a quarter turn This results in the alternately placing of a rhomb and square, respectively, within and outside the circle, keeping in mind that the change of position follows the quarter turn counterclockwise rotation. The solution to this abstract reasoning sequence is therefore the 4th one, where the square is positioned at the bottom and outside the circle."
+  },
+  {
+    "id": "REAL-VIS-02",
+    "num": 2,
+    "difficulty": "Easy",
+    "image": "./visual_cards/abs_02.png",
+    "answer": "C",
+    "rationale": "In this test the degree of symmetry of the figure placed within the circle decreases step by step. The pattern starts with a circle, a line, a triangle and so on, continuing with lower symmetry objects (and thus more side faces). This automatically results in a hexagon placed in the circle as the solution for this abstract reasoning sequence."
+  },
+  {
+    "id": "REAL-VIS-03",
+    "num": 3,
+    "difficulty": "Easy",
+    "image": "./visual_cards/abs_03.png",
+    "answer": "D",
+    "rationale": "The sequence above clearly shows that the position of the star around the cross is the key to solving this sequence. As the sequence continues the location of the star is determined by a quarter turn counterclockwise rotation every next figure. This results in the 4th solution where the star is positioned at the bottom right part of the cross."
+  },
+  {
+    "id": "REAL-VIS-04",
+    "num": 4,
+    "difficulty": "Easy",
+    "image": "./visual_cards/abs_04.png",
+    "answer": "B",
+    "rationale": "In the abstract reasoning sequence displayed above, three distinct patterns can be observed: The uppermost white circles with white crosses increase at first in number, after which the amount of circles decrease in number again with increasing sequence. The inner black circles with white crosses increase in number with increasing sequence. The undermost white circles with black crosses decrease in number with increasing sequence. Therefore the solution to this abstract reasoning sequence will consist of 1 uppermost circle, 5 middle ones and none at the bottom."
+  },
+  {
+    "id": "REAL-VIS-05",
+    "num": 5,
+    "difficulty": "Easy",
+    "image": "./visual_cards/abs_05.png",
+    "answer": "C",
+    "rationale": "In the abstract reasoning sequence displayed above, two distinct patterns can be observed: As a basis the pattern consists at first of a circle, the highest form of symmetry. This degree of symmetry decreases as the sequence increases which results in objects with more side faces. Within these objects an arrow is present, which will be rotated counterclockwise by a quarter turn with every next figure in the sequence. This results in a hexagon with the inner arrow directed downwards."
+  },
+  {
+    "id": "REAL-VIS-06",
+    "num": 6,
+    "difficulty": "Easy",
+    "image": "./visual_cards/abs_06.png",
+    "answer": "B",
+    "rationale": "Knowing the pattern of the position of the rhomb in the above sequence is the key to solving this sequence. The rhomb is rotated 45° counterclockwise in every following figure, at which the colors within the rhomb alternate with each rotation. The solution to this sequence therefore is a horizontal rhomb with the white side to the left."
+  },
+  {
+    "id": "REAL-VIS-07",
+    "num": 7,
+    "difficulty": "Easy",
+    "image": "./visual_cards/abs_07.png",
+    "answer": "A",
+    "rationale": "The above sequence should be seen as a series of stacked squares with alternating colors. At every next figure in the sequence the uppermost square is removed, to end up with a black square."
+  },
+  {
+    "id": "REAL-VIS-08",
+    "num": 8,
+    "difficulty": "Easy",
+    "image": "./visual_cards/abs_08.png",
+    "answer": "C",
+    "rationale": "In this sequence two distinct patterns can be observed. The persons face is alternately displayed from aside by increasing sequence. The amount of black circles increases with increasing sequence. This results in a person looking to the right with 5 black circles in the figure."
+  },
+  {
+    "id": "REAL-VIS-09",
+    "num": 9,
+    "difficulty": "Hard",
+    "image": "./visual_cards/abs_09.png",
+    "answer": "A",
+    "rationale": "A rectangle is formed in parts in the above abstract reasoning sequence. When modeling the next rectangle, the first line of this second rectangle will be placed on top of the first line of the first rectangle. This means that in a 3d view you would see depth in this figure. Since this is a 2d view of the rectangle, it seems after modeling the first rectangle nothing is changed anymore. The correct answer for this 2d view is therefore the first one, which only shows a rectangle."
+  },
+  {
+    "id": "REAL-VIS-10",
+    "num": 10,
+    "difficulty": "Hard",
+    "image": "./visual_cards/abs_10.png",
+    "answer": "B",
+    "rationale": "A decrease in the amount of central squares with increasing sequence is the pattern in the sequence displayed above. However, this decrease is not steady; the first decrease consists of 1 central square, the second of 2 and the third again of 1, so the pattern is repeating itself with a decrease in the amount of central squares. The solution to this abstract reasoning sequence will thus be a"
+  },
+  {
+    "id": "REAL-VIS-11",
+    "num": 11,
+    "difficulty": "Hard",
+    "image": "./visual_cards/abs_11.png",
+    "answer": "C",
+    "rationale": "The number of circles decreases with increasing sequence in the picture displayed above. This"
+  },
+  {
+    "id": "REAL-VIS-12",
+    "num": 12,
+    "difficulty": "Hard",
+    "image": "./visual_cards/abs_12.png",
+    "answer": "D",
+    "rationale": "The object in the figure above is rotated counterclockwise with increasing sequence, to create new images as the sequence continues. The solution is therefore a vertical object, with in this case the black side to the left as a result of the rotation."
+  },
+  {
+    "id": "REAL-VIS-13",
+    "num": 13,
+    "difficulty": "Hard",
+    "image": "./visual_cards/abs_13.png",
+    "answer": "C",
+    "rationale": "In the abstract reasoning sequence displayed above, three distinct patterns can be observed: The image consists of a basic object containing a secondary object. These objects are color incompatible and exchange color every next image in the sequence. As the sequence progresses the degree of symmetry of the basic object decreases (a circle has the highest degree of symmetry). This pattern of symmetry is repeated. Next to that there is a difference when the pattern is repeated. The first pattern consists of the same basic as secondary object. The second pattern however, consists of the secondary object of its right neighbor image. This means that the solution consists of a black triangle as basic object and a white circle as secondary object. This is the third solution."
+  },
+  {
+    "id": "REAL-VIS-14",
+    "num": 14,
+    "difficulty": "Hard",
+    "image": "./visual_cards/abs_14.png",
+    "answer": "B",
+    "rationale": "The sequence starts with a circle containing a defined pattern. Next, a second circle with its own pattern is placed at the right of the first circle. Subsequent a third circle with again a defined pattern is placed to the left, next to the already existing circles. In this way the amount of defined circles increases as the sequence increases, keeping in mind that the new circles are placed alternately to the right and left respectively. This results in the second solution."
+  },
+  {
+    "id": "REAL-VIS-15",
+    "num": 15,
+    "difficulty": "Hard",
+    "image": "./visual_cards/abs_15.png",
+    "answer": "D",
+    "rationale": "In the abstract reasoning sequence displayed above, two distinct patterns can be observed: In every following figure in the sequence a smiley will be obtaining a hat. The difficulty in this sequence is the change in position of the smiley with increasing sequence. The smiley obtaining the hat will keep its position. The one on the right and across the one receiving the hat however, will rotate 180°. Be aware of the fact that only the smiley rotates and not the hat. When a smiley with a hat needs rotation, only the smiley rotates, resulting in a The solution to the sequence therefore consists of all smileys wearing hats / beards. The fourth figure of the sequence shows that only the uppermost and the right smiley should be rotated. This results in the fourth solution."
+  },
+  {
+    "id": "REAL-VIS-16",
+    "num": 16,
+    "difficulty": "Hard",
+    "image": "./visual_cards/abs_16.png",
+    "answer": "C",
+    "rationale": "In the abstract reasoning sequence displayed above, two distinct patterns can be observed: As basic objects you have squares containing circles and vice versa present in the figure. Next to that curls show up with increasing sequence, starting at the top and placed clockwise. This results in a square containing a circle and 4 curls."
+  },
+  {
+    "id": "REAL-VIS-17",
+    "num": 17,
+    "difficulty": "Hard",
+    "image": "./visual_cards/abs_17.png",
+    "answer": "C",
+    "rationale": "The abstract reasoning sequence above consists of white and black circles. The sequence starts with one black circle and continues with circles consisting of two and four parts respectively. Next the amount of circle parts in decreased again to end up with one monochrome circle. In this case a white circle, which is in agreement with the third solution. In this sequence the time displayed on the clockworks is of importance to solving the row. The"
+  },
+  {
+    "id": "REAL-VIS-19",
+    "num": 19,
+    "difficulty": "Hard",
+    "image": "./visual_cards/abs_19.png",
+    "answer": "C",
+    "rationale": "In this abstract reasoning sequence, the amount of leaflets is decreased as the sequence is increased. First the uppermost left leaflet will fall off, then the undermost left leaflet. Next the uppermost right leaflet will disappear, after which the logical next step will be the removal of the undermost right leaflet and thus resulting in the third answer."
+  },
+  {
+    "id": "REAL-VIS-20",
+    "num": 20,
+    "difficulty": "Hard",
+    "image": "./visual_cards/abs_20.png",
+    "answer": "A",
+    "rationale": "In order to obtain the answer from the sequence displayed above, the objects displayed in the first figure of the sequence should switch places with each other: First the two most right objects switch places with each other, resulting in the second figure. Next, the circle and square will change places, resulting in the third figure. This means that switching of the objects occurs clockwise. The next switch in place therefore takes place between the circle and the square, which results A logical next step will be switching the triangles. However, since these objects are the same, the solution to this sequence will be the same as the figure we started the switching procedure with."
+  },
+  {
+    "id": "REAL-VIS-21",
+    "num": 21,
+    "difficulty": "Hard",
+    "image": "./visual_cards/abs_21.png",
+    "answer": "C",
+    "rationale": "In the abstract reasoning sequence displayed above, three distinct patterns can be observed: In every next figure in the sequence a vertical line will be added Next to that also a diagonal line (uppermost left to undermost right) will be added at both sides in every following figure. Since the first figure does not contain such a diagonal, the second figure will contain 1 diagonal. In the following figures a diagonal at both sides of this starting one will be The last pattern in this sequence contains the removal of diagonals (uppermost right to undermost left). This removal will start in the centre and work its way up via the left diagonal to the removal of the right one. All these patterns combined result in the third answer. After all, this answer should contain 6 vertical stripes, 7 diagonals (uppermost left to undermost right) and 3 diagonals (uppermost right to"
+  }
+]

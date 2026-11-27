@@ -1,0 +1,4 @@
+visual_screenshots/
+*.log
+.DS_Store
+Thumbs.db

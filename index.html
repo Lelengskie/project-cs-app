@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project CS App — Civil Service Exam Professional Study Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ink: {
+              950: '#090d16',
+              900: '#0f1626',
+              850: '#141d31',
+              800: '#1b2640',
+              700: '#263455',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 15% 0%, #151b36 0%, #0b1020 48%, #070a13 100%);
+      color: #e5e7eb;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(19, 27, 46, 0.92) 0%, rgba(13, 19, 34, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      border-radius: 18px;
+    }
+    .card-soft-glow {
+      background: linear-gradient(180deg, rgba(22, 31, 56, 0.95) 0%, rgba(14, 20, 38, 0.98) 100%);
+      border: 1px solid rgba(129, 140, 248, 0.32);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), 0 0 28px rgba(99, 102, 241, 0.09);
+      border-radius: 20px;
+    }
+    .pillar-numerical {
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.48) 0%, rgba(17, 29, 64, 0.85) 100%);
+      border: 1px solid rgba(96, 165, 250, 0.32);
+    }
+    .pillar-analytical {
+      background: linear-gradient(135deg, rgba(76, 29, 149, 0.48) 0%, rgba(36, 20, 74, 0.85) 100%);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+    }
+    .pillar-verbal {
+      background: linear-gradient(135deg, rgba(6, 95, 70, 0.45) 0%, rgba(12, 47, 41, 0.85) 100%);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+    }
+    .pillar-geninfo {
+      background: linear-gradient(135deg, rgba(146, 64, 14, 0.42) 0%, rgba(56, 30, 15, 0.85) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+    }
+    .nav-active {
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.9) 0%, rgba(139, 92, 246, 0.85) 100%);
+      color: #ffffff !important;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.32);
+    }
+    .scratchpad-lines {
+      background-image: repeating-linear-gradient(transparent, transparent 27px, rgba(148, 163, 184, 0.1) 28px);
+      line-height: 28px;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #263455; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-200 antialiased">
+
+  <!-- LOADING SCREEN -->
+  <div id="loading-overlay" class="fixed inset-0 z-50 bg-ink-950 flex flex-col items-center justify-center gap-3 p-6 text-center">
+    <div class="w-11 h-11 border-4 border-indigo-500/25 border-t-indigo-400 rounded-full animate-spin"></div>
+    <h2 class="text-base font-bold text-white">Opening Project CS Study Studio...</h2>
+    <p class="text-xs text-slate-400">Loading 5,421 CSE Professional items, concept guides & 16 mock exams</p>
+  </div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-ink-950/90 backdrop-blur-xl border-b border-slate-800/80 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="csApp.showView('dashboard')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500/30 to-violet-500/30 border border-indigo-400/40 flex items-center justify-center text-lg shadow">
+          ✨
+        </div>
+        <div>
+          <div class="font-extrabold text-sm sm:text-base text-white tracking-tight leading-tight">Project CS App</div>
+          <div class="text-[10px] text-indigo-300/85 font-medium leading-tight">CSE Professional • Math, Logic & Analytical Studio</div>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-1">
+        <button id="nav-dashboard" onclick="csApp.showView('dashboard')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-bold nav-active transition-all">🏠 Dashboard</button>
+        <button id="nav-guides" onclick="csApp.showView('guides')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-ink-800 transition-all">📚 Learn Guides</button>
+        <button id="nav-study" onclick="csApp.showView('study')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-ink-800 transition-all">🧠 Guided Practice</button>
+        <button id="nav-visual" onclick="csApp.showView('visual')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-bold text-violet-200 hover:text-white hover:bg-violet-500/20 border border-violet-500/30 transition-all">👁️ Visual & Abstract</button>
+        <button id="nav-mock" onclick="csApp.showView('mock')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-ink-800 transition-all">⏱️ Mock Exams</button>
+        <button id="nav-vault" onclick="csApp.showView('vault')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-ink-800 transition-all">🔍 Search Vault</button>
+      </nav>
+
+      <!-- Daily Goal, Cloud Sync & Backup -->
+      <div class="flex items-center gap-2">
+        <div class="px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-[11px] font-mono font-bold text-indigo-200">
+          🔥 <span id="hdr-streak">0</span>d • <span id="hdr-today">0</span>/25 today
+        </div>
+        <button id="hdr-cloud-btn" onclick="csApp.openCloudModal()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-[11px] font-bold text-emerald-200 transition-all">
+          ☁️ Cloud Sync
+        </button>
+        <button onclick="csApp.exportProgress()" title="Backup progress to file" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-ink-850 hover:bg-ink-800 border border-slate-700/70 text-[11px] font-semibold text-slate-300 hover:text-white">
+          💾 Backup
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-24 md:pb-8">
+
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="space-y-5">
+
+      <!-- Calm Hero & Readiness Banner -->
+      <div class="card-soft-glow p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-2 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/35 text-[11px] font-bold text-indigo-200">
+            🎯 Civil Service Exam — Professional Level (80.00% Target)
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+            Master Math, Logic & Analytical — One Pattern at a Time.
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Don't just memorize answers. Learn the pattern first with step-by-step concept guides, use hints when stuck, solve on the built-in scratchpad, and turn weak spots into strengths.
+          </p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button onclick="csApp.showView('guides')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 hover:brightness-110 text-white text-xs font-extrabold shadow-lg shadow-indigo-500/25 transition-all">
+              📚 Start with Math & Logic Guides
+            </button>
+            <button onclick="csApp.startPillarPractice('numerical')" class="px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold transition-all">
+              🧮 Drill Numerical & Math
+            </button>
+            <button onclick="csApp.startPillarPractice('analytical')" class="px-4 py-2.5 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 text-xs font-bold transition-all">
+              🧠 Drill Analytical & Logic
+            </button>
+            <button onclick="csApp.showView('visual')" class="px-4 py-2.5 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-fuchsia-200 text-xs font-bold transition-all">
+              👁️ Visual & Abstract Reasoning
+            </button>
+            <button id="btn-weak-spots" onclick="csApp.startWeakSpotsPractice()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 text-xs font-bold transition-all">
+              🎯 Review Weak Spots (<span id="dash-weak-count">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Readiness & Overall Stats -->
+        <div class="bg-ink-950/70 border border-slate-800 rounded-2xl p-4 min-w-[240px] space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-300">Overall Mastery</span>
+            <span id="dash-mastered-pct" class="font-mono text-sm font-extrabold text-emerald-400">0.0%</span>
+          </div>
+          <div class="w-full h-2 bg-ink-900 rounded-full overflow-hidden">
+            <div id="dash-mastered-bar" class="h-full bg-gradient-to-r from-indigo-400 via-violet-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center pt-1">
+            <div class="bg-ink-900/90 rounded-xl p-2 border border-slate-800/80">
+              <div id="dash-stat-mastered" class="font-mono text-sm font-extrabold text-emerald-300">0</div>
+              <div class="text-[10px] text-slate-400">Mastered</div>
+            </div>
+            <div class="bg-ink-900/90 rounded-xl p-2 border border-slate-800/80">
+              <div id="dash-stat-acc" class="font-mono text-sm font-extrabold text-sky-300">—</div>
+              <div class="text-[10px] text-slate-400">Accuracy</div>
+            </div>
+            <div class="bg-ink-900/90 rounded-xl p-2 border border-slate-800/80">
+              <div id="dash-stat-saved" class="font-mono text-sm font-extrabold text-amber-300">0</div>
+              <div class="text-[10px] text-slate-400">Saved</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Official CSE Professional Pillars -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-white">4 Official CSE Professional Exam Pillars</h2>
+          <span class="text-[11px] text-slate-400">Click any pillar to practice by topic</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Numerical -->
+          <div onclick="csApp.startPillarPractice('numerical')" class="pillar-numerical rounded-2xl p-4 cursor-pointer hover:scale-[1.01] transition-all space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xl">🧮</span>
+              <span class="px-2 py-0.5 rounded-full bg-sky-400/20 border border-sky-400/40 text-[10px] font-extrabold text-sky-200">Priority Focus</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-sm text-white">Numerical & Math</div>
+              <div class="text-[11px] text-sky-200/80">Series, Word Problems, Fractions, Algebra</div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-mono">
+                <span id="p-num-count" class="text-sky-200">1,520 items</span>
+                <span id="p-num-pct" class="text-white font-bold">0%</span>
+              </div>
+              <div class="w-full h-1.5 bg-ink-950/80 rounded-full overflow-hidden">
+                <div id="p-num-bar" class="h-full bg-sky-400 rounded-full transition-all" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Analytical -->
+          <div onclick="csApp.startPillarPractice('analytical')" class="pillar-analytical rounded-2xl p-4 cursor-pointer hover:scale-[1.01] transition-all space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xl">🧠</span>
+              <span class="px-2 py-0.5 rounded-full bg-violet-400/20 border border-violet-400/40 text-[10px] font-extrabold text-violet-200">Priority Focus</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-sm text-white">Analytical & Logic</div>
+              <div class="text-[11px] text-violet-200/80">Word Analogy, Syllogisms, Assumptions, Data Suff.</div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-mono">
+                <span id="p-ana-count" class="text-violet-200">931 items</span>
+                <span id="p-ana-pct" class="text-white font-bold">0%</span>
+              </div>
+              <div class="w-full h-1.5 bg-ink-950/80 rounded-full overflow-hidden">
+                <div id="p-ana-bar" class="h-full bg-violet-400 rounded-full transition-all" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Verbal -->
+          <div onclick="csApp.startPillarPractice('verbal')" class="pillar-verbal rounded-2xl p-4 cursor-pointer hover:scale-[1.01] transition-all space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xl">📖</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-[10px] font-bold text-emerald-200">Core Verbal</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-sm text-white">Verbal Ability</div>
+              <div class="text-[11px] text-emerald-200/80">Grammar, Vocabulary, Reading Comp, Para Org</div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-mono">
+                <span id="p-ver-count" class="text-emerald-200">2,623 items</span>
+                <span id="p-ver-pct" class="text-white font-bold">0%</span>
+              </div>
+              <div class="w-full h-1.5 bg-ink-950/80 rounded-full overflow-hidden">
+                <div id="p-ver-bar" class="h-full bg-emerald-400 rounded-full transition-all" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gen Info -->
+          <div onclick="csApp.startPillarPractice('geninfo')" class="pillar-geninfo rounded-2xl p-4 cursor-pointer hover:scale-[1.01] transition-all space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xl">🇵🇭</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-bold text-amber-200">Easy Points</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-sm text-white">General Information</div>
+              <div class="text-[11px] text-amber-200/80">1987 Constitution, RA 6713, History & Labor</div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-mono">
+                <span id="p-gen-count" class="text-amber-200">347 items</span>
+                <span id="p-gen-pct" class="text-white font-bold">0%</span>
+              </div>
+              <div class="w-full h-1.5 bg-ink-950/80 rounded-full overflow-hidden">
+                <div id="p-gen-bar" class="h-full bg-amber-400 rounded-full transition-all" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Week Guided Study Roadmap -->
+      <div class="card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">🗺️ 4-Week Guided Study Roadmap (Math & Logic First)</h2>
+            <p class="text-xs text-slate-400">Follow these bite-sized milestones so 5,421 items never feel overwhelming. Click any step to jump right in!</p>
+          </div>
+          <span class="text-[11px] font-mono text-indigo-300 font-bold" id="roadmap-progress-txt">0 / 8 milestones done</span>
+        </div>
+        <div id="roadmap-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 2: LEARN FIRST — INTERACTIVE CONCEPT GUIDES ==================== -->
+    <section id="view-guides" class="hidden space-y-4">
+      <div class="card p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-white">📚 Learn the Pattern First — Math, Logic & Analytical Guides</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Read the 2-minute pattern cheat sheet and worked example, then click <strong>Practice This Topic</strong> to lock it in!</p>
+        </div>
+        <button onclick="csApp.showView('study')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white">Go to Guided Practice →</button>
+      </div>
+
+      <!-- Guide Selector Pills -->
+      <div id="guide-tabs" class="flex flex-wrap gap-2"></div>
+
+      <!-- Active Guide Content -->
+      <div id="guide-content" class="card-soft-glow p-5 sm:p-6 space-y-5"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: GUIDED PRACTICE STUDIO ==================== -->
+    <section id="view-study" class="hidden space-y-4">
+
+      <!-- Filter & Deck Bar -->
+      <div class="card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="csApp.setStudyPillar('numerical')" data-sp="numerical" class="sp-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40">🧮 Numerical & Math</button>
+            <button onclick="csApp.setStudyPillar('analytical')" data-sp="analytical" class="sp-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ink-850 text-slate-300 border border-slate-700/70">🧠 Analytical & Logic</button>
+            <button onclick="csApp.setStudyPillar('verbal')" data-sp="verbal" class="sp-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ink-850 text-slate-300 border border-slate-700/70">📖 Verbal</button>
+            <button onclick="csApp.setStudyPillar('geninfo')" data-sp="geninfo" class="sp-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ink-850 text-slate-300 border border-slate-700/70">🇵🇭 Gen Info</button>
+            <button onclick="csApp.setStudyPillar('weak')" data-sp="weak" class="sp-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ink-850 text-rose-300 border border-rose-500/30">🎯 Weak Spots</button>
+            <button onclick="csApp.setStudyPillar('saved')" data-sp="saved" class="sp-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ink-850 text-amber-300 border border-amber-500/30">🔖 Saved</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="study-subtopic-select" onchange="csApp.onSubtopicChange()" class="bg-ink-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-indigo-400">
+              <option value="ALL">All Subtopics</option>
+            </select>
+            <select id="study-set-select" onchange="csApp.onSetChange()" class="bg-ink-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-mono font-bold text-indigo-300 focus:outline-none focus:border-indigo-400">
+              <option value="0">Set 1 (1–25)</option>
+            </select>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-ink-950 border border-slate-700/80 text-[11px] font-semibold text-slate-300 cursor-pointer select-none" title="Show only items that include a detailed explanation">
+              <input id="study-exp-only" type="checkbox" onchange="csApp.onSubtopicChange()" class="accent-indigo-500 rounded" />
+              <span>With Solution Only</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Study Split: Question Card (8 cols) + Scratchpad & Progress (4 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- QUESTION CARD -->
+        <div class="lg:col-span-8 card-soft-glow p-5 sm:p-6 space-y-4">
+          <!-- Card Meta Top -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="q-subtopic-badge" class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/35 text-[11px] font-bold text-indigo-200">Number Series</span>
+              <span id="q-counter" class="text-xs font-mono text-slate-400">Card 1 / 25</span>
+              <span id="q-id-tag" class="text-[10px] font-mono text-slate-500">#CS-0001</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-toggle-hint" onclick="csApp.toggleHint()" class="px-3 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 text-[11px] font-bold transition-all">
+                💡 Hint
+              </button>
+              <button id="btn-bookmark" onclick="csApp.toggleBookmark()" class="px-2.5 py-1 rounded-lg bg-ink-850 hover:bg-ink-800 border border-slate-700 text-slate-300 text-[11px] font-bold transition-all">
+                🔖 Save
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional Instructions / Reading Passage -->
+          <div id="q-instructions" class="hidden text-[11px] italic text-indigo-200/85 bg-indigo-950/40 border border-indigo-500/25 rounded-xl px-3.5 py-2"></div>
+          <div id="q-passage" class="hidden text-xs sm:text-sm text-slate-200 leading-relaxed bg-ink-950/90 border border-slate-700/70 rounded-xl p-4 max-h-56 overflow-y-auto whitespace-pre-line"></div>
+
+          <!-- Question Text -->
+          <div id="q-text" class="text-base sm:text-lg font-bold text-white leading-relaxed whitespace-pre-line">
+            Loading question...
+          </div>
+
+          <!-- Hint Box (Hidden until clicked) -->
+          <div id="q-hint-box" class="hidden rounded-xl bg-amber-950/35 border border-amber-400/40 px-4 py-3 text-xs text-amber-100 leading-relaxed">
+            <span class="font-extrabold text-amber-300">💡 Strategy Hint: </span>
+            <span id="q-hint-text"></span>
+          </div>
+
+          <!-- Choices -->
+          <div id="q-choices" class="space-y-2.5 pt-1"></div>
+
+          <!-- Verified Answer & Rationale Box (KaTeX Textbook Math Format, matching Project Bayaw App) -->
+          <div id="q-solution-box" class="hidden rounded-2xl bg-emerald-950/35 border border-emerald-500/45 p-4 sm:p-5 space-y-3 shadow-lg shadow-emerald-950/30">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-[11px] font-black uppercase tracking-wider text-emerald-400">VERIFIED ANSWER & RATIONALE</div>
+              <div id="q-verdict-badge" class="text-xs font-extrabold"></div>
+            </div>
+            <div id="q-correct-ans" class="text-lg sm:text-xl font-extrabold text-white leading-snug"></div>
+            <div id="q-explanation-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+
+            <!-- Confidence / Mastery Rating -->
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              <div class="text-[11px] text-slate-400 font-semibold">How well did you understand this pattern?</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="csApp.rateCurrentCard('weak')" class="py-2 px-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-bold transition-all">
+                  🔴 Need Practice
+                </button>
+                <button onclick="csApp.rateCurrentCard('learning')" class="py-2 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition-all">
+                  🟡 Used Hint
+                </button>
+                <button onclick="csApp.rateCurrentCard('mastered')" class="py-2 px-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-200 text-xs font-extrabold transition-all">
+                  🟢 Understood!
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prev / Next Footer -->
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+            <button onclick="csApp.prevCard()" class="px-3.5 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-slate-700/70 text-xs font-bold text-slate-300">← Previous</button>
+            <div class="flex items-center gap-2">
+              <button onclick="csApp.shuffleCurrentSet()" class="px-3 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-slate-700/70 text-xs font-semibold text-slate-300">🔀 Shuffle</button>
+              <button onclick="csApp.nextCard()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white">Next Card →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: SCRATCHPAD + SET PROGRESS MAP -->
+        <div class="lg:col-span-4 space-y-4">
+          <!-- Built-in Math & Logic Scratchpad -->
+          <div class="card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm">📝</span>
+                <h3 class="text-xs font-extrabold text-white">Math & Logic Scratchpad</h3>
+              </div>
+              <button onclick="csApp.clearScratchpad()" class="text-[11px] text-slate-400 hover:text-rose-300 font-semibold">Clear</button>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              <button onclick="csApp.insertSymbol(' + ')" class="px-2 py-0.5 rounded bg-ink-850 hover:bg-ink-800 text-xs font-mono text-indigo-200">+</button>
+              <button onclick="csApp.insertSymbol(' - ')" class="px-2 py-0.5 rounded bg-ink-850 hover:bg-ink-800 text-xs font-mono text-indigo-200">-</button>
+              <button onclick="csApp.insertSymbol(' × ')" class="px-2 py-0.5 rounded bg-ink-850 hover:bg-ink-800 text-xs font-mono text-indigo-200">×</button>
+              <button onclick="csApp.insertSymbol(' ÷ ')" class="px-2 py-0.5 rounded bg-ink-850 hover:bg-ink-800 text-xs font-mono text-indigo-200">÷</button>
+              <button onclick="csApp.insertSymbol(' = ')" class="px-2 py-0.5 rounded bg-ink-850 hover:bg-ink-800 text-xs font-mono text-indigo-200">=</button>
+              <button onclick="csApp.insertSymbol('²')" class="px-2 py-0.5 rounded bg-ink-850 hover:bg-ink-800 text-xs font-mono text-indigo-200">x²</button>
+              <button onclick="csApp.insertSymbol('√')" class="px-2 py-0.5 rounded bg-ink-850 hover:bg-ink-800 text-xs font-mono text-indigo-200">√</button>
+              <button onclick="csApp.insertSymbol(' → ')" class="px-2 py-0.5 rounded bg-ink-850 hover:bg-ink-800 text-xs font-mono text-indigo-200">→</button>
+              <button onclick="csApp.insertSymbol('∴ ')" class="px-2 py-0.5 rounded bg-ink-850 hover:bg-ink-800 text-xs font-mono text-indigo-200">∴</button>
+            </div>
+            <textarea id="study-scratchpad" rows="6" placeholder="Write series differences, equations (e.g. x + 5 = 2x), or Venn diagram notes here... (CSC exam has no calculator, practice mental math!)" class="w-full bg-ink-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-indigo-100 placeholder-slate-500 scratchpad-lines focus:outline-none focus:border-indigo-400 resize-y"></textarea>
+            <details class="rounded-xl bg-ink-950/80 border border-indigo-500/25 px-3 py-2 text-[11px] text-slate-300">
+              <summary class="cursor-pointer font-bold text-indigo-300 select-none">🔢 Decimal → Fraction 3-Step Trick</summary>
+              <div class="mt-2 space-y-1 leading-relaxed">
+                <div><strong>1. Count decimal digits:</strong> 1 digit → <code>/10</code>, 2 digits → <code>/100</code>, 3 digits → <code>/1000</code>.</div>
+                <div><strong>2. Example (12.5%):</strong> Move 2 left → <code>0.125</code> → <code>125/1000</code>.</div>
+                <div><strong>3. Divide top & bottom by 5:</strong> <code>125/1000 → 25/200 → 5/40 → 1/8</code>!</div>
+                <div class="text-emerald-300 font-mono text-[10px] pt-0.5">0.5=1/2 • 0.25=1/4 • 0.75=3/4 • 0.125=1/8 • 0.375=3/8 • 0.625=5/8</div>
+              </div>
+            </details>
+          </div>
+
+          <!-- 25-Card Mini Map -->
+          <div class="card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-white">Set Map</h3>
+              <span class="text-[10px] text-slate-400">🟢 Mastered • 🟡 Learning • 🔴 Weak</span>
+            </div>
+            <div id="study-minimap" class="grid grid-cols-5 gap-1.5"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3B: VISUAL & ABSTRACT REASONING STUDIO ==================== -->
+    <section id="view-visual" class="hidden space-y-4">
+      <!-- Header & Mode Switch -->
+      <div class="card-soft-glow p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/40 text-[10px] font-extrabold text-violet-200">
+            👁️ Civil Service Exam — Abstract & Spatial Reasoning
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-white mt-1">Visual & Abstract Reasoning Trainer</h1>
+          <p class="text-xs text-slate-300">Practice crisp SVG pattern puzzles with instant hints & step-by-step rules, plus all 7 of your real CSE Abstract Reasoning PDF sets.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="vis-mode-svg" onclick="visualTrainer.setMode('svg')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow">✨ Interactive SVG Trainer (48)</button>
+          <button id="vis-mode-pdf" onclick="visualTrainer.setMode('pdf')" class="px-4 py-2 rounded-xl text-xs font-bold bg-ink-850 text-slate-300 hover:text-white border border-slate-700">🖼️ Real Visual Quiz Cards (20)</button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW A: INTERACTIVE SVG TRAINER -->
+      <div id="vis-svg-panel" class="space-y-4">
+        <!-- Category Filters -->
+        <div class="card p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="visualTrainer.setCategory('all')" data-vc="all" class="vis-cat-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-violet-600 text-white shadow">All Patterns</button>
+            <button onclick="visualTrainer.setCategory('rotation')" data-vc="rotation" class="vis-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ink-850 text-slate-300 border border-slate-700/70">🔄 Rotation</button>
+            <button onclick="visualTrainer.setCategory('movement')" data-vc="movement" class="vis-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ink-850 text-slate-300 border border-slate-700/70">⬛ Movement</button>
+            <button onclick="visualTrainer.setCategory('count')" data-vc="count" class="vis-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ink-850 text-slate-300 border border-slate-700/70">🔷 Sides & Count</button>
+            <button onclick="visualTrainer.setCategory('flip')" data-vc="flip" class="vis-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ink-850 text-slate-300 border border-slate-700/70">🪞 Flip & Fill</button>
+            <button onclick="visualTrainer.setCategory('odd')" data-vc="odd" class="vis-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ink-850 text-slate-300 border border-slate-700/70">🔍 Odd One Out</button>
+            <button onclick="visualTrainer.setCategory('matrix')" data-vc="matrix" class="vis-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ink-850 text-slate-300 border border-slate-700/70">🧩 3×3 Matrix</button>
+          </div>
+          <div id="vis-score" class="text-xs font-mono font-bold text-emerald-300">Score: 0 / 0</div>
+        </div>
+
+        <!-- Puzzle Stage -->
+        <div class="card-soft-glow p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <span id="vis-cat-badge" class="px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/40 text-[11px] font-bold text-violet-200">🔄 Rotation</span>
+              <span id="vis-counter" class="text-xs font-mono text-slate-400">Puzzle 1 / 48</span>
+            </div>
+            <button onclick="visualTrainer.toggleHint()" class="px-3 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 text-[11px] font-bold">💡 Hint</button>
+          </div>
+
+          <div id="vis-prompt" class="text-sm sm:text-base font-extrabold text-white text-center">Which figure comes NEXT in the sequence?</div>
+
+          <!-- Visual Sequence or 3x3 Matrix -->
+          <div id="vis-stage" class="py-2"></div>
+
+          <!-- Hint Box -->
+          <div id="vis-hint-box" class="hidden rounded-xl bg-amber-950/35 border border-amber-400/40 px-4 py-3 text-xs text-amber-100">
+            <span class="font-extrabold text-amber-300">💡 Visual Strategy Hint: </span>
+            <span id="vis-hint-text"></span>
+          </div>
+
+          <!-- 4 SVG Choices -->
+          <div id="vis-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+          <!-- Step-by-Step Explanation -->
+          <div id="vis-exp-box" class="hidden rounded-2xl bg-ink-950/90 border border-emerald-500/35 p-4 space-y-1.5">
+            <div id="vis-verdict" class="text-xs font-extrabold"></div>
+            <div id="vis-exp-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+          </div>
+
+          <!-- Prev / Shuffle / Next -->
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+            <button onclick="visualTrainer.prev()" class="px-3.5 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-slate-700 text-xs font-bold text-slate-300">← Previous</button>
+            <div class="flex items-center gap-2">
+              <button onclick="visualTrainer.shuffle()" class="px-3 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-slate-700 text-xs font-semibold text-slate-300">🔀 Shuffle</button>
+              <button onclick="visualTrainer.next()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white">Next Puzzle →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: INTERACTIVE REAL VISUAL QUIZ CARDS (SPOILER-FREE CROPPED DIAGRAMS + VERIFIED RATIONALE) -->
+      <div id="vis-pdf-panel" class="hidden space-y-4">
+        <div class="card-soft-glow p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <span id="real-vis-diff" class="px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/40 text-[11px] font-bold text-violet-200">Easy</span>
+              <span id="real-vis-counter" class="text-xs font-mono text-slate-400">Card 1 / 20</span>
+            </div>
+            <div id="real-vis-score" class="text-xs font-mono font-bold text-emerald-300">Score: 0 / 0</div>
+          </div>
+
+          <div class="text-sm font-bold text-slate-200 text-center">Study the top row sequence and choose which bottom figure (<span class="text-indigo-300">A, B, C, or D</span>) comes next:</div>
+
+          <!-- Cropped Spoiler-Free Visual Question Image -->
+          <div class="rounded-2xl border border-slate-700 bg-white p-2 sm:p-3 max-w-2xl mx-auto shadow-lg">
+            <img id="real-vis-img" src="./visual_cards/abs_01.png" alt="Visual Abstract Reasoning Question" class="w-full h-auto block mx-auto rounded-lg" />
+          </div>
+
+          <!-- Interactive A / B / C / D Buttons -->
+          <div id="real-vis-choices" class="grid grid-cols-4 gap-2.5 max-w-xl mx-auto"></div>
+
+          <!-- Verified Answer & Rationale (Revealed ONLY after answering!) -->
+          <div id="real-vis-rationale-box" class="hidden rounded-2xl bg-emerald-950/35 border border-emerald-500/45 p-4 sm:p-5 space-y-2 max-w-2xl mx-auto">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-black uppercase tracking-wider text-emerald-400">VERIFIED ANSWER & RATIONALE</span>
+              <span id="real-vis-verdict" class="text-xs font-extrabold"></span>
+            </div>
+            <div id="real-vis-ans-text" class="text-lg font-extrabold text-white"></div>
+            <div id="real-vis-exp-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+          </div>
+
+          <!-- Navigation -->
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+            <button onclick="visualTrainer.prevRealCard()" class="px-3.5 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-slate-700 text-xs font-bold text-slate-300">← Previous</button>
+            <div class="flex items-center gap-2">
+              <button onclick="visualTrainer.shuffleRealCards()" class="px-3 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 border border-slate-700 text-xs font-semibold text-slate-300">🔀 Shuffle</button>
+              <button onclick="visualTrainer.nextRealCard()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white">Next Card →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Extra Printable PDF Downloads -->
+        <details class="card p-4 text-xs text-slate-300">
+          <summary class="cursor-pointer font-bold text-indigo-300 select-none">📚 Extra Printable Abstract Reasoning PDFs (Sets 1–5 & 180-Item Book)</summary>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <a href="./visual_pdfs/abstract-set-1.pdf" target="_blank" class="px-3 py-1.5 rounded-lg bg-ink-950 border border-slate-700 hover:border-indigo-400 text-indigo-200 font-bold">↗ Set 1 PDF</a>
+            <a href="./visual_pdfs/abstract-set-2.pdf" target="_blank" class="px-3 py-1.5 rounded-lg bg-ink-950 border border-slate-700 hover:border-indigo-400 text-indigo-200 font-bold">↗ Set 2 PDF</a>
+            <a href="./visual_pdfs/abstract-set-3.pdf" target="_blank" class="px-3 py-1.5 rounded-lg bg-ink-950 border border-slate-700 hover:border-indigo-400 text-indigo-200 font-bold">↗ Set 3 PDF</a>
+            <a href="./visual_pdfs/abstract-set-4.pdf" target="_blank" class="px-3 py-1.5 rounded-lg bg-ink-950 border border-slate-700 hover:border-indigo-400 text-indigo-200 font-bold">↗ Set 4 PDF</a>
+            <a href="./visual_pdfs/abstract-set-5.pdf" target="_blank" class="px-3 py-1.5 rounded-lg bg-ink-950 border border-slate-700 hover:border-indigo-400 text-indigo-200 font-bold">↗ Set 5 PDF</a>
+            <a href="./visual_pdfs/abstract-180-spatial.pdf" target="_blank" class="px-3 py-1.5 rounded-lg bg-indigo-600/30 border border-indigo-400/50 text-indigo-100 font-extrabold">↗ 180 Abstract & Spatial Book</a>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: OFFICIAL CSE PRO MOCK EXAM SIMULATOR ==================== -->
+    <section id="view-mock" class="hidden space-y-4">
+
+      <!-- Mock Lobby -->
+      <div id="mock-lobby" class="space-y-4">
+        <div class="card-soft-glow p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-extrabold text-emerald-300">
+              Official CSC Passing Standard: 80.00%
+            </div>
+            <h1 class="text-xl font-extrabold text-white">⏱️ CSE Professional Mock Exam Simulator</h1>
+            <p class="text-xs text-slate-300">Test your speed and accuracy under real exam timing (No calculator!), then see your exact percentage in Numerical, Analytical, Verbal, and Gen Info.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="csApp.startCustomMock('math_logic', 40, 45)" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 hover:brightness-110 text-white text-xs font-extrabold shadow-lg">
+              🧠 Math & Logic Focus Mock (40 Items • 45m)
+            </button>
+            <button onclick="csApp.startCustomMock('mini_all', 30, 35)" class="px-4 py-2.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/45 text-emerald-200 text-xs font-bold">
+              ⚡ Quick Mini-Mock (30 Items • 35m)
+            </button>
+          </div>
+        </div>
+
+        <div class="card p-5 space-y-3">
+          <h2 class="text-sm font-extrabold text-white">Full CSE Professional Mock Sets (From Your Bank)</h2>
+          <div id="mock-sets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Active Mock Exam Arena -->
+      <div id="mock-active" class="hidden space-y-4">
+        <div class="card p-4 flex flex-wrap items-center justify-between gap-3 sticky top-16 z-30">
+          <div>
+            <div id="mock-active-title" class="text-sm font-extrabold text-white">CSE Professional Mock</div>
+            <div id="mock-active-progress" class="text-xs text-slate-400 font-mono">Answered 0 / 40</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-3.5 py-1.5 rounded-xl bg-ink-950 border border-indigo-400/40 font-mono text-sm font-extrabold text-amber-300">
+              ⏱️ <span id="mock-timer">45:00</span>
+            </div>
+            <button onclick="csApp.submitMockExam()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow">
+              Submit Exam
+            </button>
+            <button onclick="csApp.exitMockExam()" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs font-bold">
+              Exit
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-8 card-soft-glow p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <span id="mock-q-meta" class="text-xs font-bold text-indigo-300">Question 1</span>
+              <button id="mock-flag-btn" onclick="csApp.toggleMockFlag()" class="px-2.5 py-1 rounded-lg bg-ink-850 border border-slate-700 text-[11px] font-bold text-amber-300">🚩 Flag for Review</button>
+            </div>
+            <div id="mock-q-passage" class="hidden text-xs sm:text-sm text-slate-200 bg-ink-950 border border-slate-800 rounded-xl p-4 max-h-52 overflow-y-auto whitespace-pre-line"></div>
+            <div id="mock-q-text" class="text-base font-bold text-white leading-relaxed whitespace-pre-line"></div>
+            <div id="mock-q-choices" class="space-y-2"></div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+              <button onclick="csApp.mockNav(-1)" class="px-4 py-2 rounded-xl bg-ink-850 hover:bg-ink-800 text-xs font-bold text-slate-200">← Prev</button>
+              <button onclick="csApp.mockNav(1)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white">Next →</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 card p-4 space-y-3">
+            <h3 class="text-xs font-extrabold text-white">Question Navigator</h3>
+            <div id="mock-nav-grid" class="grid grid-cols-8 gap-1.5 max-h-80 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mock Results & Breakdown -->
+      <div id="mock-results" class="hidden space-y-4">
+        <div class="card-soft-glow p-6 text-center space-y-3">
+          <div id="mock-res-badge" class="inline-block px-3 py-1 rounded-full text-xs font-black"></div>
+          <h2 id="mock-res-score" class="text-3xl sm:text-4xl font-extrabold font-mono text-white">0.00%</h2>
+          <p id="mock-res-sub" class="text-xs sm:text-sm text-slate-300"></p>
+          <div id="mock-res-pillars" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 max-w-2xl mx-auto"></div>
+          <div class="pt-3 flex flex-wrap justify-center gap-2">
+            <button onclick="csApp.exitMockExam()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold">← Back to Mock Exams</button>
+            <button onclick="csApp.startWeakSpotsPractice()" class="px-5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold">🎯 Practice Missed Items Now</button>
+          </div>
+        </div>
+        <div class="card p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-white">📖 Review Missed Questions & Explanations</h3>
+          <div id="mock-res-review" class="space-y-3"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 5: SEARCHABLE QUESTION VAULT ==================== -->
+    <section id="view-vault" class="hidden space-y-4">
+      <div class="card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-lg font-extrabold text-white">🔍 Searchable CSE Question Vault</h1>
+            <p class="text-xs text-slate-400">Search across all 5,421 CSE Professional items by keyword, topic, or formula.</p>
+          </div>
+          <span id="vault-count" class="text-xs font-mono font-bold text-indigo-300">Showing 40 items</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input id="vault-search" oninput="csApp.renderVault()" type="text" placeholder="Search age, ratio, syllogism, RA 6713, series..." class="sm:col-span-2 bg-ink-950 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white focus:outline-none focus:border-indigo-400" />
+          <select id="vault-pillar" onchange="csApp.renderVault()" class="bg-ink-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+            <option value="all">All 4 Pillars</option>
+            <option value="numerical">🧮 Numerical & Math</option>
+            <option value="analytical">🧠 Analytical & Logic</option>
+            <option value="verbal">📖 Verbal Ability</option>
+            <option value="geninfo">🇵🇭 General Information</option>
+          </select>
+        </div>
+      </div>
+      <div id="vault-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-ink-950/95 backdrop-blur-xl border-t border-slate-800 px-1.5 py-1.5 flex items-center justify-around">
+    <button onclick="csApp.showView('dashboard')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-indigo-300"><span class="text-base">🏠</span>Home</button>
+    <button onclick="csApp.showView('guides')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-sky-300"><span class="text-base">📚</span>Guides</button>
+    <button onclick="csApp.showView('study')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-emerald-300"><span class="text-base">🧠</span>Study</button>
+    <button onclick="csApp.showView('visual')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-violet-300"><span class="text-base">👁️</span>Visual</button>
+    <button onclick="csApp.showView('mock')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-amber-300"><span class="text-base">⏱️</span>Mock</button>
+  </nav>
+
+  <!-- SUPABASE CLOUD SYNC MODAL (OPTIONAL — SYNC PROGRESS ACROSS PHONE & PC) -->
+  <div id="cs-cloud-modal" class="hidden fixed inset-0 z-50 bg-ink-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="card-soft-glow max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">☁️</span>
+          <h2 class="text-base font-extrabold text-white">Cloud Progress Sync (Supabase)</h2>
+        </div>
+        <button onclick="csApp.closeCloudModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Sign in or create a simple profile so all 5,230 mastered cards, Weak Spots, bookmarks, and daily streaks automatically sync between your <strong>phone and laptop</strong>!
+      </p>
+      <div id="cs-cloud-signedin-box" class="hidden rounded-xl bg-emerald-950/40 border border-emerald-500/40 p-3.5 space-y-2.5">
+        <div class="text-xs font-bold text-emerald-300">✅ Synced as <span id="cs-cloud-active-name" class="text-white"></span></div>
+        <div class="flex items-center gap-2">
+          <button onclick="csApp.forceCloudSave()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">☁️ Save Now</button>
+          <button onclick="csApp.signOutCloud()" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs font-bold">Sign Out</button>
+        </div>
+      </div>
+      <div id="cs-cloud-form" class="space-y-3">
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Your Name / Username</label>
+          <input id="cs-cloud-name" type="text" maxlength="24" placeholder="e.g. FutureCSE" class="w-full bg-ink-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-indigo-400" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">PIN or Password (min 4 chars)</label>
+          <input id="cs-cloud-pin" type="password" onkeydown="if(event.key==='Enter') csApp.submitCloudSync()" placeholder="Enter PIN or password..." class="w-full bg-ink-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-indigo-400" />
+        </div>
+        <div id="cs-cloud-msg" class="hidden text-xs font-semibold"></div>
+        <button id="cs-cloud-submit-btn" onclick="csApp.submitCloudSync()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 hover:brightness-110 text-white text-xs font-extrabold shadow-lg">
+          ☁️ Sign In / Create Cloud Profile
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./cs-supabase.js?v=10"></script>
+  <script src="./visual-trainer.js?v=10"></script>
+  <script src="./app.js?v=10"></script>
+</body>
+</html>
