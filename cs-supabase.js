@@ -21,13 +21,15 @@ const CS_INVITE_CODE_HASH = '77003eccae048b270f3cccf7aa8b412bb5373b2456bb8dcba4a
 
 function csIsWhitelisted(name) {
   const k = csNormUser(name);
-  return CS_VIP_WHITELIST.some(w => k === w || k.startsWith(w));
+  return CS_VIP_WHITELIST.includes(k);
 }
 
 function csIsAdmin(name) {
   const k = csNormUser(name);
-  return CS_ADMIN_NAMES.some(w => k === w || k.startsWith(w));
+  return CS_ADMIN_NAMES.includes(k);
 }
+
+const csFailTrack = { count: 0, until: 0 };
 
 function csGenerateRandomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -46,6 +48,10 @@ window.csCloud = {
 
   async loginOrRegister(username, pin, localState, inviteCode = '') {
     if (!window.csSupabase) return { ok: false, error: 'Supabase SDK not loaded.' };
+    if (Date.now() < csFailTrack.until) {
+      const secs = Math.ceil((csFailTrack.until - Date.now()) / 1000);
+      return { ok: false, error: `Too many failed attempts. Please wait ${secs}s before trying again.` };
+    }
     const key = csNormUser(username);
     if (key.length < 2) return { ok: false, error: 'Please enter your name (at least 2 letters).' };
     if (String(pin || '').length < 4) return { ok: false, error: 'PIN / Password must be at least 4 characters.' };
@@ -62,8 +68,15 @@ window.csCloud = {
     const now = Date.now();
     if (existing) {
       if (existing.pin_hash !== pinHash) {
-        return { ok: false, error: 'Incorrect PIN / Password for this profile.' };
+        csFailTrack.count += 1;
+        if (csFailTrack.count >= 5) {
+          csFailTrack.until = Date.now() + 60000;
+          csFailTrack.count = 0;
+          return { ok: false, error: 'Incorrect PIN. Locked for 60 seconds after 5 failed attempts.' };
+        }
+        return { ok: false, error: 'This username is already taken. Incorrect PIN / Password.' };
       }
+      csFailTrack.count = 0;
       return {
         ok: true,
         mode: 'login',
