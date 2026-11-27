@@ -739,11 +739,34 @@
       <p class="text-xs text-slate-300 leading-relaxed">
         Private Civil Service Exam reviewer with automatic <strong>Supabase Cloud Sync</strong> across your phone and laptop.
       </p>
-      <div id="cs-cloud-signedin-box" class="hidden rounded-xl bg-emerald-950/40 border border-emerald-500/40 p-3.5 space-y-2.5">
-        <div class="text-xs font-bold text-emerald-300">✅ Signed in & synced as <span id="cs-cloud-active-name" class="text-white"></span></div>
-        <div class="flex items-center gap-2">
-          <button onclick="csApp.forceCloudSave()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">☁️ Save Now</button>
-          <button onclick="csApp.signOutCloud()" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs font-bold">Sign Out</button>
+      <div id="cs-cloud-signedin-box" class="hidden space-y-3">
+        <div class="rounded-xl bg-emerald-950/40 border border-emerald-500/40 p-3.5 space-y-2.5">
+          <div class="text-xs font-bold text-emerald-300">✅ Signed in & synced as <span id="cs-cloud-active-name" class="text-white"></span></div>
+          <div class="flex items-center gap-2">
+            <button onclick="csApp.forceCloudSave()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">☁️ Save Now</button>
+            <button onclick="csApp.signOutCloud()" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs font-bold">Sign Out</button>
+          </div>
+        </div>
+
+        <!-- OWNER-ONLY INVITE CODE GENERATOR (BRYAN ONLY) -->
+        <div id="cs-admin-codes-panel" class="hidden rounded-xl bg-indigo-950/45 border border-indigo-400/40 p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-300">👑 Owner Invite Code Generator</span>
+            <button onclick="csApp.loadAdminCodes()" class="text-[11px] font-bold text-indigo-300 hover:text-white">↻ Refresh</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="cs-admin-code-note" type="text" maxlength="32" placeholder="Note (e.g. For Friend)" class="sm:col-span-2 bg-ink-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-400" />
+            <select id="cs-admin-code-uses" class="bg-ink-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+              <option value="1">1 Use</option>
+              <option value="3">3 Uses</option>
+              <option value="5">5 Uses</option>
+              <option value="99">99 Uses</option>
+            </select>
+          </div>
+          <button id="cs-admin-gen-btn" onclick="csApp.generateAdminCode()" class="w-full py-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-ink-950 text-xs font-black shadow">
+            + Generate New Invite Code
+          </button>
+          <div id="cs-admin-codes-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1 text-xs"></div>
         </div>
       </div>
       <div id="cs-cloud-form" class="space-y-3">
@@ -771,8 +794,8 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./cs-supabase.js?v=11"></script>
-  <script src="./visual-trainer.js?v=11"></script>
-  <script src="./app.js?v=11"></script>
+  <script src="./cs-supabase.js?v=12"></script>
+  <script src="./visual-trainer.js?v=12"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>

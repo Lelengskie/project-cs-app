@@ -15,7 +15,8 @@ function csNormUser(name) {
   return String(name || '').trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '');
 }
 
-const CS_VIP_WHITELIST = ['shaireen'];
+const CS_VIP_WHITELIST = ['shaireen', 'bryan'];
+const CS_ADMIN_NAMES = ['bryan'];
 const CS_INVITE_CODE_HASH = '77003eccae048b270f3cccf7aa8b412bb5373b2456bb8dcba4a3bcfecfad938f';
 
 function csIsWhitelisted(name) {
@@ -23,9 +24,24 @@ function csIsWhitelisted(name) {
   return CS_VIP_WHITELIST.some(w => k === w || k.startsWith(w));
 }
 
+function csIsAdmin(name) {
+  const k = csNormUser(name);
+  return CS_ADMIN_NAMES.some(w => k === w || k.startsWith(w));
+}
+
+function csGenerateRandomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const part = (n) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  return `CS-${part(4)}-${part(4)}`;
+}
+
 window.csCloud = {
   isWhitelisted(name) {
     return csIsWhitelisted(name);
+  },
+
+  isAdmin(name) {
+    return csIsAdmin(name);
   },
 
   async loginOrRegister(username, pin, localState, inviteCode = '') {
@@ -56,7 +72,8 @@ window.csCloud = {
       };
     }
 
-    // New signup: Shaireen is VIP-whitelisted; everyone else MUST provide a valid Invite Code!
+    // New signup: Shaireen & Bryan are VIP-whitelisted; everyone else MUST provide a valid Invite Code!
+    let matchedDbCode = null;
     if (!csIsWhitelisted(username)) {
       const cleanedCode = String(inviteCode || '').trim().toUpperCase();
       if (!cleanedCode) {
@@ -64,7 +81,17 @@ window.csCloud = {
       }
       const codeHash = await csSha256(`cs_invite_${cleanedCode}`);
       if (codeHash !== CS_INVITE_CODE_HASH) {
-        return { ok: false, error: 'Invalid Invite Code. This reviewer is private & invite-only.' };
+        // Check Bryan's generated codes in Supabase cs_invite_codes table
+        const { data: codeRow, error: codeErr } = await window.csSupabase
+          .from('cs_invite_codes')
+          .select('*')
+          .eq('code', cleanedCode)
+          .maybeSingle();
+
+        if (codeErr || !codeRow || !codeRow.active || (codeRow.uses_count >= codeRow.max_uses)) {
+          return { ok: false, error: 'Invalid, revoked, or already-used Invite Code.' };
+        }
+        matchedDbCode = codeRow;
       }
     }
 
@@ -79,12 +106,64 @@ window.csCloud = {
     });
     if (insErr) return { ok: false, error: insErr.message };
 
+    // Mark generated invite code as used
+    if (matchedDbCode) {
+      const nextUses = (matchedDbCode.uses_count || 0) + 1;
+      const usedList = [matchedDbCode.used_by, String(username).trim()].filter(Boolean).join(', ');
+      await window.csSupabase
+        .from('cs_invite_codes')
+        .update({
+          uses_count: nextUses,
+          used_by: usedList,
+          active: nextUses < matchedDbCode.max_uses
+        })
+        .eq('code', matchedDbCode.code);
+    }
+
     return {
       ok: true,
       mode: 'register',
       profile: { usernameKey: key, name: String(username).trim().slice(0, 28) },
       state: localState
     };
+  },
+
+  async listInviteCodes() {
+    if (!window.csSupabase) return { ok: false, error: 'Supabase not loaded', data: [] };
+    const { data, error } = await window.csSupabase
+      .from('cs_invite_codes')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(50);
+    if (error) return { ok: false, error: error.message, data: [] };
+    return { ok: true, data: data || [] };
+  },
+
+  async createInviteCode(createdBy, note = '', maxUses = 1) {
+    if (!window.csSupabase) return { ok: false, error: 'Supabase not loaded' };
+    const code = csGenerateRandomCode();
+    const row = {
+      code,
+      created_by: createdBy || 'Bryan',
+      note: String(note || '').trim().slice(0, 40),
+      max_uses: Math.max(1, Number(maxUses) || 1),
+      uses_count: 0,
+      used_by: '',
+      active: true,
+      created_at: Date.now()
+    };
+    const { error } = await window.csSupabase.from('cs_invite_codes').insert(row);
+    if (error) return { ok: false, error: error.message };
+    return { ok: true, row };
+  },
+
+  async revokeInviteCode(code) {
+    if (!window.csSupabase) return false;
+    const { error } = await window.csSupabase
+      .from('cs_invite_codes')
+      .update({ active: false })
+      .eq('code', code);
+    return !error;
   },
 
   async saveProgress(usernameKey, stateObj) {

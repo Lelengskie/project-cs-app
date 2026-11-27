@@ -1121,6 +1121,7 @@ class ProjectCSApp {
     const modal = document.getElementById('cs-cloud-modal');
     const closeBtn = document.getElementById('cs-cloud-close-btn');
     const signedBox = document.getElementById('cs-cloud-signedin-box');
+    const adminPanel = document.getElementById('cs-admin-codes-panel');
     const formBox = document.getElementById('cs-cloud-form');
     const nameSpan = document.getElementById('cs-cloud-active-name');
     const msgEl = document.getElementById('cs-cloud-msg');
@@ -1130,8 +1131,16 @@ class ProjectCSApp {
       signedBox?.classList.remove('hidden');
       formBox?.classList.add('hidden');
       closeBtn?.classList.remove('hidden');
+      const isAdmin = !!(window.csCloud && window.csCloud.isAdmin && window.csCloud.isAdmin(this.cloudProfile.name));
+      if (isAdmin) {
+        adminPanel?.classList.remove('hidden');
+        this.loadAdminCodes();
+      } else {
+        adminPanel?.classList.add('hidden');
+      }
     } else {
       signedBox?.classList.add('hidden');
+      adminPanel?.classList.add('hidden');
       formBox?.classList.remove('hidden');
       if (locked) closeBtn?.classList.add('hidden');
       else closeBtn?.classList.remove('hidden');
@@ -1150,13 +1159,76 @@ class ProjectCSApp {
     const vipBadge = document.getElementById('cs-cloud-vip-badge');
     const invWrap = document.getElementById('cs-cloud-invite-wrap');
     const isVip = !!(window.csCloud && window.csCloud.isWhitelisted && window.csCloud.isWhitelisted(nameVal));
+    const isAdmin = !!(window.csCloud && window.csCloud.isAdmin && window.csCloud.isAdmin(nameVal));
     if (isVip) {
-      vipBadge?.classList.remove('hidden');
+      if (vipBadge) {
+        vipBadge.textContent = isAdmin
+          ? '👑 Welcome Bryan (Owner)! VIP Whitelisted — Invite Code Generator unlocked.'
+          : '✨ Welcome Shaireen! VIP Whitelisted — No Invite Code needed.';
+        vipBadge.classList.remove('hidden');
+      }
       invWrap?.classList.add('hidden');
     } else {
       vipBadge?.classList.add('hidden');
       invWrap?.classList.remove('hidden');
     }
+  }
+
+  async loadAdminCodes() {
+    const listEl = document.getElementById('cs-admin-codes-list');
+    if (!listEl || !window.csCloud) return;
+    listEl.innerHTML = '<div class="text-slate-400 text-[11px]">Loading invite codes...</div>';
+    const res = await window.csCloud.listInviteCodes();
+    if (!res.ok) {
+      listEl.innerHTML = `<div class="text-rose-300 text-[11px]">⚠️ Run the cs_invite_codes SQL table in Supabase first (${this.esc(res.error)}).</div>`;
+      return;
+    }
+    if (!res.data.length) {
+      listEl.innerHTML = '<div class="text-slate-400 text-[11px]">No generated codes yet. Click above to create one!</div>';
+      return;
+    }
+    listEl.innerHTML = res.data.map(r => {
+      const active = r.active && (r.uses_count < r.max_uses);
+      return `
+        <div class="flex items-center justify-between gap-2 rounded-lg bg-ink-950/90 border ${active ? 'border-emerald-500/35' : 'border-slate-800 opacity-60'} px-2.5 py-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-mono font-extrabold text-white">${this.esc(r.code)}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded ${active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${r.uses_count}/${r.max_uses} used</span>
+            </div>
+            ${r.note || r.used_by ? `<div class="text-[10px] text-slate-400 truncate">${this.esc(r.note || '')}${r.used_by ? ` • Used by: ${this.esc(r.used_by)}` : ''}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="navigator.clipboard?.writeText('${this.esc(r.code)}'); this.textContent='Copied!'; setTimeout(()=>this.textContent='Copy',1200)" class="px-2 py-1 rounded bg-indigo-600/40 hover:bg-indigo-600 text-[10px] font-bold text-indigo-100">Copy</button>
+            ${active ? `<button onclick="csApp.revokeAdminCode('${this.esc(r.code)}')" class="px-2 py-1 rounded bg-rose-950/70 hover:bg-rose-800 text-[10px] font-bold text-rose-200">Revoke</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async generateAdminCode() {
+    if (!this.cloudProfile || !window.csCloud) return;
+    const note = document.getElementById('cs-admin-code-note')?.value || '';
+    const maxUses = Number(document.getElementById('cs-admin-code-uses')?.value || 1);
+    const btn = document.getElementById('cs-admin-gen-btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Generating...'; }
+    const res = await window.csCloud.createInviteCode(this.cloudProfile.name, note, maxUses);
+    if (btn) { btn.disabled = false; btn.textContent = '+ Generate New Invite Code'; }
+    if (!res.ok) {
+      alert(`⚠️ Could not create code: ${res.error}\n\nMake sure you ran the cs_invite_codes SQL table in Supabase!`);
+      return;
+    }
+    const noteIn = document.getElementById('cs-admin-code-note');
+    if (noteIn) noteIn.value = '';
+    try { navigator.clipboard?.writeText(res.row.code); } catch (e) {}
+    this.loadAdminCodes();
+  }
+
+  async revokeAdminCode(code) {
+    if (!window.csCloud) return;
+    await window.csCloud.revokeInviteCode(code);
+    this.loadAdminCodes();
   }
 
   async submitCloudSync() {
