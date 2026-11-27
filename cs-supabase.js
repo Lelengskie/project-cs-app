@@ -15,11 +15,23 @@ function csNormUser(name) {
   return String(name || '').trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '');
 }
 
+const CS_VIP_WHITELIST = ['shaireen'];
+const CS_INVITE_CODE_HASH = '77003eccae048b270f3cccf7aa8b412bb5373b2456bb8dcba4a3bcfecfad938f';
+
+function csIsWhitelisted(name) {
+  const k = csNormUser(name);
+  return CS_VIP_WHITELIST.some(w => k === w || k.startsWith(w));
+}
+
 window.csCloud = {
-  async loginOrRegister(username, pin, localState) {
+  isWhitelisted(name) {
+    return csIsWhitelisted(name);
+  },
+
+  async loginOrRegister(username, pin, localState, inviteCode = '') {
     if (!window.csSupabase) return { ok: false, error: 'Supabase SDK not loaded.' };
     const key = csNormUser(username);
-    if (key.length < 2) return { ok: false, error: 'Please enter a name (at least 2 letters).' };
+    if (key.length < 2) return { ok: false, error: 'Please enter your name (at least 2 letters).' };
     if (String(pin || '').length < 4) return { ok: false, error: 'PIN / Password must be at least 4 characters.' };
 
     const pinHash = await csSha256(`cs_salt_${key}_${pin}`);
@@ -42,6 +54,18 @@ window.csCloud = {
         profile: { usernameKey: existing.username_key, name: existing.display_name },
         state: existing.progress_json || localState
       };
+    }
+
+    // New signup: Shaireen is VIP-whitelisted; everyone else MUST provide a valid Invite Code!
+    if (!csIsWhitelisted(username)) {
+      const cleanedCode = String(inviteCode || '').trim().toUpperCase();
+      if (!cleanedCode) {
+        return { ok: false, error: 'Private Study Studio: An Invite Code is required to sign up.' };
+      }
+      const codeHash = await csSha256(`cs_invite_${cleanedCode}`);
+      if (codeHash !== CS_INVITE_CODE_HASH) {
+        return { ok: false, error: 'Invalid Invite Code. This reviewer is private & invite-only.' };
+      }
     }
 
     // Create new cloud profile with current local progress preserved!

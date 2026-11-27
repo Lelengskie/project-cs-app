@@ -726,21 +726,21 @@
     <button onclick="csApp.showView('mock')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-amber-300"><span class="text-base">⏱️</span>Mock</button>
   </nav>
 
-  <!-- SUPABASE CLOUD SYNC MODAL (OPTIONAL — SYNC PROGRESS ACROSS PHONE & PC) -->
-  <div id="cs-cloud-modal" class="hidden fixed inset-0 z-50 bg-ink-950/90 backdrop-blur-md flex items-center justify-center p-4">
+  <!-- PRIVATE ACCESS GATE & SUPABASE CLOUD SYNC MODAL -->
+  <div id="cs-cloud-modal" class="hidden fixed inset-0 z-50 bg-ink-950/95 backdrop-blur-xl flex items-center justify-center p-4">
     <div class="card-soft-glow max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <span class="text-xl">☁️</span>
-          <h2 class="text-base font-extrabold text-white">Cloud Progress Sync (Supabase)</h2>
+          <span class="text-xl">🔒</span>
+          <h2 class="text-base font-extrabold text-white">Project CS Study Studio</h2>
         </div>
-        <button onclick="csApp.closeCloudModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
+        <button id="cs-cloud-close-btn" onclick="csApp.closeCloudModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
       </div>
       <p class="text-xs text-slate-300 leading-relaxed">
-        Sign in or create a simple profile so all 5,230 mastered cards, Weak Spots, bookmarks, and daily streaks automatically sync between your <strong>phone and laptop</strong>!
+        Private Civil Service Exam reviewer with automatic <strong>Supabase Cloud Sync</strong> across your phone and laptop.
       </p>
       <div id="cs-cloud-signedin-box" class="hidden rounded-xl bg-emerald-950/40 border border-emerald-500/40 p-3.5 space-y-2.5">
-        <div class="text-xs font-bold text-emerald-300">✅ Synced as <span id="cs-cloud-active-name" class="text-white"></span></div>
+        <div class="text-xs font-bold text-emerald-300">✅ Signed in & synced as <span id="cs-cloud-active-name" class="text-white"></span></div>
         <div class="flex items-center gap-2">
           <button onclick="csApp.forceCloudSave()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">☁️ Save Now</button>
           <button onclick="csApp.signOutCloud()" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs font-bold">Sign Out</button>
@@ -749,23 +749,30 @@
       <div id="cs-cloud-form" class="space-y-3">
         <div class="space-y-1">
           <label class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Your Name / Username</label>
-          <input id="cs-cloud-name" type="text" maxlength="24" placeholder="e.g. FutureCSE" class="w-full bg-ink-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-indigo-400" />
+          <input id="cs-cloud-name" type="text" maxlength="24" oninput="csApp.onCloudNameInput()" placeholder="Enter your name..." class="w-full bg-ink-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-indigo-400" />
+        </div>
+        <div id="cs-cloud-vip-badge" class="hidden rounded-xl bg-emerald-950/50 border border-emerald-500/45 px-3 py-2 text-xs font-bold text-emerald-300">
+          ✨ Welcome Shaireen! VIP Whitelisted — No Invite Code needed.
         </div>
         <div class="space-y-1">
           <label class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">PIN or Password (min 4 chars)</label>
-          <input id="cs-cloud-pin" type="password" onkeydown="if(event.key==='Enter') csApp.submitCloudSync()" placeholder="Enter PIN or password..." class="w-full bg-ink-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-indigo-400" />
+          <input id="cs-cloud-pin" type="password" onkeydown="if(event.key==='Enter') csApp.submitCloudSync()" placeholder="Create or enter your PIN..." class="w-full bg-ink-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-indigo-400" />
+        </div>
+        <div id="cs-cloud-invite-wrap" class="space-y-1">
+          <label class="text-[11px] font-bold uppercase tracking-wider text-amber-300">🔑 Invite Code (Required for New Signups)</label>
+          <input id="cs-cloud-invite" type="text" maxlength="24" onkeydown="if(event.key==='Enter') csApp.submitCloudSync()" placeholder="Enter private invite code..." class="w-full bg-ink-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-white uppercase focus:outline-none focus:border-amber-400" />
         </div>
         <div id="cs-cloud-msg" class="hidden text-xs font-semibold"></div>
         <button id="cs-cloud-submit-btn" onclick="csApp.submitCloudSync()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 hover:brightness-110 text-white text-xs font-extrabold shadow-lg">
-          ☁️ Sign In / Create Cloud Profile
+          🔓 Unlock & Sync Study Studio
         </button>
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./cs-supabase.js?v=10"></script>
-  <script src="./visual-trainer.js?v=10"></script>
-  <script src="./app.js?v=10"></script>
+  <script src="./cs-supabase.js?v=11"></script>
+  <script src="./visual-trainer.js?v=11"></script>
+  <script src="./app.js?v=11"></script>
 </body>
 </html>

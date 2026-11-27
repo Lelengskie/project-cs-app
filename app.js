@@ -274,6 +274,9 @@ class ProjectCSApp {
       this.renderVault();
       if (window.visualTrainer) window.visualTrainer.init();
       document.getElementById('loading-overlay').classList.add('hidden');
+      if (!this.cloudProfile) {
+        this.openCloudModal(true);
+      }
     } catch (err) {
       document.getElementById('loading-overlay').innerHTML = `
         <div class="text-rose-400 font-bold text-sm">Could not load cs_database.json</div>
@@ -1114,8 +1117,9 @@ class ProjectCSApp {
     }
   }
 
-  openCloudModal() {
+  openCloudModal(locked = false) {
     const modal = document.getElementById('cs-cloud-modal');
+    const closeBtn = document.getElementById('cs-cloud-close-btn');
     const signedBox = document.getElementById('cs-cloud-signedin-box');
     const formBox = document.getElementById('cs-cloud-form');
     const nameSpan = document.getElementById('cs-cloud-active-name');
@@ -1125,24 +1129,45 @@ class ProjectCSApp {
       if (nameSpan) nameSpan.textContent = this.cloudProfile.name;
       signedBox?.classList.remove('hidden');
       formBox?.classList.add('hidden');
+      closeBtn?.classList.remove('hidden');
     } else {
       signedBox?.classList.add('hidden');
       formBox?.classList.remove('hidden');
+      if (locked) closeBtn?.classList.add('hidden');
+      else closeBtn?.classList.remove('hidden');
+      this.onCloudNameInput();
     }
     modal?.classList.remove('hidden');
   }
 
   closeCloudModal() {
+    if (!this.cloudProfile) return;
     document.getElementById('cs-cloud-modal')?.classList.add('hidden');
+  }
+
+  onCloudNameInput() {
+    const nameVal = (document.getElementById('cs-cloud-name')?.value || '').trim();
+    const vipBadge = document.getElementById('cs-cloud-vip-badge');
+    const invWrap = document.getElementById('cs-cloud-invite-wrap');
+    const isVip = !!(window.csCloud && window.csCloud.isWhitelisted && window.csCloud.isWhitelisted(nameVal));
+    if (isVip) {
+      vipBadge?.classList.remove('hidden');
+      invWrap?.classList.add('hidden');
+    } else {
+      vipBadge?.classList.add('hidden');
+      invWrap?.classList.remove('hidden');
+    }
   }
 
   async submitCloudSync() {
     const nameIn = document.getElementById('cs-cloud-name');
     const pinIn = document.getElementById('cs-cloud-pin');
+    const invIn = document.getElementById('cs-cloud-invite');
     const msgEl = document.getElementById('cs-cloud-msg');
     const btn = document.getElementById('cs-cloud-submit-btn');
     const username = (nameIn?.value || '').trim();
     const pin = (pinIn?.value || '').trim();
+    const inviteCode = (invIn?.value || '').trim();
 
     if (!window.csCloud) {
       if (msgEl) {
@@ -1153,9 +1178,9 @@ class ProjectCSApp {
       return;
     }
 
-    if (btn) { btn.disabled = true; btn.textContent = 'Connecting to Supabase...'; }
-    const res = await window.csCloud.loginOrRegister(username, pin, this.state);
-    if (btn) { btn.disabled = false; btn.textContent = '☁️ Sign In / Create Cloud Profile'; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Verifying access...'; }
+    const res = await window.csCloud.loginOrRegister(username, pin, this.state, inviteCode);
+    if (btn) { btn.disabled = false; btn.textContent = '🔓 Unlock & Sync Study Studio'; }
 
     if (!res.ok) {
       if (msgEl) {
@@ -1184,7 +1209,8 @@ class ProjectCSApp {
     this.updateHeaderStats();
     this.renderDashboard();
     if (pinIn) pinIn.value = '';
-    this.openCloudModal();
+    if (invIn) invIn.value = '';
+    this.closeCloudModal();
   }
 
   async forceCloudSave() {
@@ -1197,7 +1223,7 @@ class ProjectCSApp {
     this.cloudProfile = null;
     try { localStorage.removeItem('project_cs_cloud_profile'); } catch (e) {}
     this.updateCloudHeaderUI();
-    this.openCloudModal();
+    this.openCloudModal(true);
   }
 }
 
